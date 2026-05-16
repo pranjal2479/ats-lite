@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="max-width: 400px; margin: 80px auto;">
+    <div class="card">
+        <h2 style="text-align:center; margin-bottom: 25px; color: #1a1a2e;">
+            🔐 Login to ATS Lite
+        </h2>
+
+        {% if error %}
+            <div class="alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom:5px; font-weight:600;">Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter username"
+                    required
+                    style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; font-size:14px;"
+                />
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; margin-bottom:5px; font-weight:600;">Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter password"
+                    required
+                    style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; font-size:14px;"
+                />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:16px;">
+                Login
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

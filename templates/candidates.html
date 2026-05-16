@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="margin-bottom:20px;">
+    <a href="/jobs/" style="color:#e94560; text-decoration:none;">
+        ← Back to Jobs
+    </a>
+</div>
+
+{% if error %}
+
+<div class="alert-error">
+    {{ error }}
+</div>
+
+{% else %}
+
+<!-- PAGE HEADER -->
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+
+    <div>
+
+        <h2 style="color:#1a1a2e;">
+            👥 Candidates for "{{ job.title }}"
+        </h2>
+
+        <p style="color:#666; margin-top:5px;">
+            Total: {{ candidates|length }} applicants
+        </p>
+
+    </div>
+
+    <button
+        class="btn btn-primary"
+        onclick="document.getElementById('applyModal').style.display='flex'"
+    >
+        + Apply Now
+    </button>
+
+</div>
+
+<!-- FILTER BAR -->
+
+<div class="card" style="padding:15px; margin-bottom:20px;">
+
+    <form method="GET" style="display:flex; gap:10px; align-items:center;">
+
+        <label style="font-weight:600;">
+            Filter by Score:
+        </label>
+
+        <input
+            type="number"
+            name="score_gt"
+            value="{{ score_gt }}"
+            placeholder="e.g. 50"
+            min="0"
+            max="100"
+            style="padding:8px; border:1px solid #ddd; border-radius:6px; width:120px;"
+        >
+
+        <button type="submit" class="btn btn-primary">
+            Apply Filter
+        </button>
+
+        <a href="/jobs/{{ job.id }}/candidates/" class="btn btn-secondary">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+<!-- CANDIDATE CARDS -->
+
+{% if candidates %}
+
+    {% for candidate in candidates %}
+
+    <div class="card">
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+
+            <div>
+
+                <h3>
+                    {{ candidate.name }}
+                </h3>
+
+                <p style="color:#666; margin-top:4px;">
+                    📧 {{ candidate.email }}
+                </p>
+
+                <div style="margin-top:10px;">
+
+                    {% for skill in candidate.skills %}
+
+                        <span
+                            style="
+                                background:#f0f0f0;
+                                color:#333;
+                                padding:4px 10px;
+                                border-radius:20px;
+                                font-size:12px;
+                                margin-right:5px;
+                            "
+                        >
+                            {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+                <p style="color:#999; font-size:12px; margin-top:8px;">
+                    Applied: {{ candidate.applied_at|date:"d M Y" }}
+                </p>
+
+            </div>
+
+            <div style="text-align:center;">
+
+                {% if candidate.score >= 75 %}
+
+                    <span class="score-badge score-high">
+                        {{ candidate.score }}%
+                    </span>
+
+                {% elif candidate.score >= 40 %}
+
+                    <span class="score-badge score-mid">
+                        {{ candidate.score }}%
+                    </span>
+
+                {% else %}
+
+                    <span class="score-badge score-low">
+                        {{ candidate.score }}%
+                    </span>
+
+                {% endif %}
+
+                <p style="color:#999; font-size:11px; margin-top:5px;">
+                    Match Score
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+<div class="card" style="text-align:center; color:#999;">
+
+    <p>
+        No candidates found. Be the first to apply!
+    </p>
+
+</div>
+
+{% endif %}
+
+<!-- APPLY MODAL -->
+
+<div
+    id="applyModal"
+    style="
+        display:none;
+        position:fixed;
+        top:0;
+        left:0;
+        width:100%;
+        height:100%;
+        background:rgba(0,0,0,0.5);
+        justify-content:center;
+        align-items:center;
+        z-index:999;
+    "
+>
+
+    <div
+        style="
+            background:white;
+            border-radius:10px;
+            padding:30px;
+            width:500px;
+        "
+    >
+
+        <h3 style="margin-bottom:20px; color:#1a1a2e;">
+            Apply for "{{ job.title }}"
+        </h3>
+
+        <div id="applyFormMsg"></div>
+
+        <div style="margin-bottom:15px;">
+
+            <label style="font-weight:600; display:block; margin-bottom:5px;">
+                Full Name
+            </label>
+
+            <input
+                type="text"
+                id="candidateName"
+                placeholder="e.g. Rahul Sharma"
+                style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px;"
+            >
+
+        </div>
+
+        <div style="margin-bottom:15px;">
+
+            <label style="font-weight:600; display:block; margin-bottom:5px;">
+                Email
+            </label>
+
+            <input
+                type="email"
+                id="candidateEmail"
+                placeholder="e.g. rahul@gmail.com"
+                style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px;"
+            >
+
+        </div>
+
+        <div style="margin-bottom:20px;">
+
+            <label style="font-weight:600; display:block; margin-bottom:5px;">
+                Your Skills (comma separated)
+            </label>
+
+            <input
+                type="text"
+                id="candidateSkills"
+                placeholder="e.g. python, django, sql"
+                style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px;"
+            >
+
+        </div>
+
+        <div class="form-group">
+    <label>Resume (PDF only - Optional)</label>
+    <input type="file" id="candidateResume" accept=".pdf"
+        style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px;"/>
+</div>
+
+        <div style="display:flex; gap:10px;">
+
+            <button
+                class="btn btn-primary"
+                onclick="applyJob()"
+                style="flex:1;"
+            >
+                Submit Application
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                onclick="document.getElementById('applyModal').style.display='none'"
+                style="flex:1;"
+            >
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function getCookie(name) {
+
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== '') {
+
+        document.cookie.split(';').forEach(cookie => {
+
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + '=')) {
+
+                cookieValue = decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+
+            }
+
+        });
+
+    }
+
+    return cookieValue;
+
+}
+
+async function applyJob() {
+    const name = document.getElementById('candidateName').value.trim();
+    const email = document.getElementById('candidateEmail').value.trim();
+    const skillsRaw = document.getElementById('candidateSkills').value.trim();
+    const skills = skillsRaw.split(',').map(s => s.trim()).filter(s => s);
+    const resumeFile = document.getElementById('candidateResume').files[0];
+    const msgDiv = document.getElementById('applyFormMsg');
+
+    if (!name || !email || skills.length === 0) {
+        msgDiv.innerHTML = '<div class="alert-error">Name, email and skills are required!</div>';
+        return;
+    }
+
+    try {
+        // Step 1 - apply with JSON first
+        const response = await fetch('/api/jobs/{{ job.id }}/apply/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify({ name, email, skills })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            // Step 2 - upload resume if provided
+            if (resumeFile) {
+                const formData = new FormData();
+                formData.append('resume', resumeFile);
+                await fetch(`/api/jobs/{{ job.id }}/candidates/${data.id}/resume/`, {
+                    method: 'PATCH',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                    body: formData
+                });
+            }
+
+            msgDiv.innerHTML = `<div class="alert-success">
+                Applied successfully! Your score: <strong>${data.score}%</strong>
+            </div>`;
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            msgDiv.innerHTML = `<div class="alert-error">${data.error || JSON.stringify(data)}</div>`;
+        }
+    } catch (error) {
+        msgDiv.innerHTML = `<div class="alert-error">Error: ${error.message}</div>`;
+    }
+}
+</script>
+<!-- PAGINATION -->
+{% if page_obj.paginator.num_pages > 1 %}
+<div style="display:flex; justify-content:center; gap:8px; margin-top:20px;">
+
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&score_gt={{ score_gt }}"
+           class="btn btn-secondary" style="padding:8px 16px;">← Prev</a>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+            <button class="btn btn-primary" style="padding:8px 14px;">{{ num }}</button>
+        {% else %}
+            <a href="?page={{ num }}&score_gt={{ score_gt }}"
+               class="btn btn-secondary" style="padding:8px 14px;">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&score_gt={{ score_gt }}"
+           class="btn btn-secondary" style="padding:8px 16px;">Next →</a>
+    {% endif %}
+
+</div>
+<p style="text-align:center; color:#999; margin-top:10px; font-size:13px;">
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+</p>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}
