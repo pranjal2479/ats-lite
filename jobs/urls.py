@@ -1,13 +1,5 @@
 from django.urls import path
-from .views import (
-    JobListCreateView,
-    JobDetailView,
-    CandidateApplyView,
-    CandidateListView,
-    CandidateResumeView,
-    jobs_page,
-    candidates_page
-)
+from .views import (JobListCreateView,JobDetailView,CandidateApplyView,CandidateListView,CandidateResumeView,jobs_page,candidates_page)
 
 urlpatterns = [
     # Templates
